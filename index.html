@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Mohammad Raza Khan </title>
+</head>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taskflow — Task Management</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--c-bg:#f8f7f4;--c-surface:#fff;--c-border:#e8e6e0;--c-border-strong:#d0cdc5;--c-text:#1a1917;--c-muted:#706e68;--c-hint:#a09e98;--c-accent:#5046e5;--c-accent-bg:#eeecfd;--c-accent-muted:#8b85ef;--c-success:#1d9e75;--c-success-bg:#e1f5ee;--c-warning:#ba7517;--c-warning-bg:#faeeda;--c-danger:#a32d2d;--c-danger-bg:#fcebeb;--c-low:#dff3e8;--c-low-text:#1d6b4e;--c-med:#fff3d6;--c-med-text:#8a5c00;--c-high:#fde8e8;--c-high-text:#8a1f1f}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--c-bg);color:var(--c-text);font-size:14px;min-height:100vh}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;background:var(--c-surface);border-right:0.5px solid var(--c-border);display:flex;flex-direction:column;flex-shrink:0;transition:transform .2s}
+.sidebar-logo{padding:16px;border-bottom:0.5px solid var(--c-border);display:flex;align-items:center;gap:8px}
+.logo-mark{width:28px;height:28px;background:var(--c-accent);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.logo-name{font-weight:500;font-size:15px}
+.sidebar-nav{padding:8px;flex:1;overflow-y:auto}
+.nav-section{margin-bottom:16px}
+.nav-label{font-size:11px;color:var(--c-hint);padding:4px 8px;text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;color:var(--c-muted);font-size:13px;transition:background .12s;user-select:none}
+.nav-item:hover{background:var(--c-border)}
+.nav-item.active{background:var(--c-accent-bg);color:var(--c-accent)}
+.nav-item i{font-size:16px;flex-shrink:0}
+.nav-count{margin-left:auto;background:var(--c-border);color:var(--c-muted);font-size:11px;font-weight:500;padding:1px 6px;border-radius:10px}
+.nav-count.urgent{background:var(--c-danger-bg);color:var(--c-danger)}
+.sidebar-user{padding:12px;border-top:0.5px solid var(--c-border)}
+.user-row{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 8px;border-radius:6px;transition:background .12s}
+.user-row:hover{background:var(--c-border)}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:var(--c-accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:500;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-role{font-size:11px;color:var(--c-muted)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--c-surface);border-bottom:0.5px solid var(--c-border);padding:10px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.topbar-title{font-weight:500;font-size:15px;flex:1}
+.search-wrap{position:relative;flex:1;max-width:300px}
+.search-wrap i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--c-hint);font-size:16px;pointer-events:none}
+.search-input{width:100%;padding:6px 10px 6px 30px;border:0.5px solid var(--c-border);border-radius:6px;background:var(--c-bg);font-size:13px;color:var(--c-text);outline:none}
+.search-input:focus{border-color:var(--c-accent)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:background .12s,border-color .12s;border:0.5px solid var(--c-border-strong);background:var(--c-surface);color:var(--c-text)}
+.btn:hover{background:var(--c-border)}
+.btn.primary{background:var(--c-accent);border-color:var(--c-accent);color:#fff}
+.btn.primary:hover{background:#4338ca}
+.btn i{font-size:15px}
+.content{flex:1;overflow:auto;padding:20px}
+.view-header{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.view-title{font-size:18px;font-weight:500}
+.view-tabs{display:flex;gap:2px;background:var(--c-border);border-radius:7px;padding:2px;margin-left:auto}
+.tab{padding:5px 12px;border-radius:5px;cursor:pointer;font-size:12px;color:var(--c-muted);transition:all .12s}
+.tab.active{background:var(--c-surface);color:var(--c-text);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:20px;font-size:12px;border:0.5px solid var(--c-border);cursor:pointer;color:var(--c-muted);background:var(--c-surface);transition:all .12s;user-select:none}
+.filter-chip:hover{border-color:var(--c-border-strong);color:var(--c-text)}
+.filter-chip.active{background:var(--c-accent-bg);border-color:var(--c-accent-muted);color:var(--c-accent)}
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.column{background:var(--c-bg);border-radius:8px;padding:10px}
+.column-header{display:flex;align-items:center;gap:6px;margin-bottom:10px;padding:0 2px}
+.column-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.column-name{font-size:12px;font-weight:500;color:var(--c-muted);flex:1}
+.column-count{font-size:11px;color:var(--c-hint);font-weight:500}
+.task-card{background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:border-color .12s,box-shadow .12s;position:relative}
+.task-card:hover{border-color:var(--c-border-strong);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.task-tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:500;margin-bottom:6px;letter-spacing:.02em}
+.task-title{font-size:13px;font-weight:500;margin-bottom:6px;line-height:1.4}
+.task-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.priority-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.task-due{font-size:11px;color:var(--c-muted);display:flex;align-items:center;gap:3px}
+.task-due i{font-size:12px}
+.task-due.overdue{color:var(--c-danger)}
+.assignee-pip{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;color:#fff;margin-left:auto;flex-shrink:0}
+.checklist-bar{display:flex;align-items:center;gap:5px;margin-top:6px}
+.bar-track{flex:1;height:3px;background:var(--c-border);border-radius:2px;overflow:hidden}
+.bar-fill{height:100%;background:var(--c-success);border-radius:2px;transition:width .3s}
+.bar-label{font-size:10px;color:var(--c-hint);white-space:nowrap}
+.add-task-btn{width:100%;padding:7px;border:0.5px dashed var(--c-border);border-radius:6px;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:var(--c-hint);transition:all .12s}
+.add-task-btn:hover{background:var(--c-surface);color:var(--c-muted);border-color:var(--c-border-strong)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--c-surface);border-radius:12px;width:100%;max-width:520px;box-shadow:0 8px 32px rgba(0,0,0,.15);overflow:hidden;max-height:90vh;display:flex;flex-direction:column}
+.modal-head{padding:16px 20px;border-bottom:0.5px solid var(--c-border);display:flex;align-items:center}
+.modal-title{font-weight:500;font-size:15px;flex:1}
+.modal-close{width:28px;height:28px;border-radius:6px;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--c-muted);font-size:18px;transition:background .12s}
+.modal-close:hover{background:var(--c-border)}
+.modal-body{padding:20px;overflow-y:auto;flex:1}
+.modal-foot{padding:12px 20px;border-top:0.5px solid var(--c-border);display:flex;gap:8px;justify-content:flex-end}
+.form-row{margin-bottom:14px}
+.form-label{font-size:12px;font-weight:500;color:var(--c-muted);margin-bottom:5px;display:block}
+.form-input{width:100%;padding:8px 10px;border:0.5px solid var(--c-border);border-radius:6px;background:var(--c-bg);font-size:13px;color:var(--c-text);outline:none;font-family:inherit;transition:border-color .12s}
+.form-input:focus{border-color:var(--c-accent)}
+textarea.form-input{resize:vertical;min-height:70px}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select.form-input{cursor:pointer}
+.auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--c-bg);padding:20px}
+.auth-card{background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:12px;padding:32px;width:100%;max-width:380px}
+.auth-logo{display:flex;align-items:center;gap:8px;margin-bottom:24px}
+.auth-title{font-size:20px;font-weight:500;margin-bottom:4px}
+.auth-sub{font-size:13px;color:var(--c-muted);margin-bottom:24px}
+.auth-btn{width:100%;padding:10px;background:var(--c-accent);color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:500;cursor:pointer;transition:background .12s;font-family:inherit}
+.auth-btn:hover{background:#4338ca}
+.auth-switch{text-align:center;margin-top:16px;font-size:13px;color:var(--c-muted)}
+.auth-switch a{color:var(--c-accent);cursor:pointer;text-decoration:none}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--c-text);color:var(--c-bg);padding:10px 16px;border-radius:8px;font-size:13px;z-index:999;opacity:0;transition:opacity .2s;pointer-events:none;display:flex;align-items:center;gap:6px}
+.toast.show{opacity:1}
+.empty-col{padding:20px 10px;text-align:center;color:var(--c-hint);font-size:12px}
+.detail-pane{width:360px;border-left:0.5px solid var(--c-border);background:var(--c-surface);overflow-y:auto;flex-shrink:0;display:none}
+.detail-pane.open{display:block}
+.detail-head{padding:14px 16px;border-bottom:0.5px solid var(--c-border);display:flex;align-items:center;gap:8px}
+.detail-body{padding:16px}
+.detail-section{margin-bottom:16px}
+.detail-label{font-size:11px;font-weight:500;color:var(--c-hint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.detail-value{font-size:13px;color:var(--c-text)}
+.checklist-item{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px}
+.checklist-item input[type=checkbox]{accent-color:var(--c-accent);width:14px;height:14px;cursor:pointer;flex-shrink:0}
+.activity-item{padding:8px 0;border-bottom:0.5px solid var(--c-border);font-size:12px;color:var(--c-muted);display:flex;gap:6px;align-items:flex-start}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:6px;height:6px;border-radius:50%;background:var(--c-accent-muted);flex-shrink:0;margin-top:4px}
+.mobile-toggle{display:none;padding:6px;border:0.5px solid var(--c-border);border-radius:6px;background:none;cursor:pointer;color:var(--c-muted);font-size:18px;align-items:center;justify-content:center}
+@media(max-width:768px){
+  .mobile-toggle{display:flex}
+  .sidebar{position:absolute;z-index:80;height:100%;transform:translateX(-100%)}
+  .sidebar.open{transform:none;box-shadow:4px 0 16px rgba(0,0,0,.1)}
+  .kanban{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .detail-pane{display:none!important}
+  .form-row-2{grid-template-columns:1fr}
+  .search-wrap{max-width:none}
+}
+@media(max-width:480px){.kanban{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COLORS = {
+  todo:'#5046e5', progress:'#ba7517', review:'#1d6b4e', done:'#1d9e75'
+};
+const PRIORITY = {
+  low:  { label:'Low',    dot:'#1d9e75' },
+  medium:{ label:'Medium', dot:'#ba7517' },
+  high: { label:'High',   dot:'#a32d2d' }
+};
+const AVATARS = {
+  AM:  { initials:'AM', color:'#5046e5' },
+  JK:  { initials:'JK', color:'#1d9e75' },
+  SR:  { initials:'SR', color:'#ba7517' },
+  LM:  { initials:'LM', color:'#a32d2d' },
+  You: { initials:'ME', color:'#8b5cf6' }
+};
+const TAGS = {
+  feature:{ label:'Feature', bg:'#eeecfd', color:'#3c34b0' },
+  bug:    { label:'Bug',     bg:'#fde8e8', color:'#8a1f1f' },
+  design: { label:'Design',  bg:'#faeeda', color:'#5a3800' },
+  infra:  { label:'Infra',   bg:'#e1f5ee', color:'#0f4f34' },
+  docs:   { label:'Docs',    bg:'#f3f3f0', color:'#555'    }
+};
+const columns = [
+  { id:'todo',     name:'To do',      dot:'#5046e5' },
+  { id:'progress', name:'In progress',dot:'#ba7517' },
+  { id:'review',   name:'In review',  dot:'#a0792e' },
+  { id:'done',     name:'Done',       dot:'#1d9e75' }
+];
+
+let state = {
+  authed: false,
+  user: null,
+  page: 'board',
+  tasks: [
+    {id:1,title:'Redesign onboarding flow',desc:'Update the new user onboarding to improve activation rates. Include interactive tooltips and a progress indicator.',tag:'design',priority:'high',status:'todo',assignee:'AM',due:'2026-06-28',checklist:[{t:'Wireframes',d:true},{t:'Prototype',d:true},{t:'User testing',d:false},{t:'Dev handoff',d:false}],created:'Jun 20'},
+    {id:2,title:'Fix login redirect bug',desc:'After OAuth login, users are occasionally redirected to 404 instead of dashboard.',tag:'bug',priority:'high',status:'todo',assignee:'JK',due:'2026-06-26',checklist:[{t:'Reproduce issue',d:true},{t:'Find root cause',d:true},{t:'Deploy fix',d:false}],created:'Jun 22'},
+    {id:3,title:'Add dark mode support',desc:'Implement system-preference based dark mode across the application.',tag:'feature',priority:'medium',status:'progress',assignee:'SR',due:'2026-07-05',checklist:[{t:'Audit current CSS',d:true},{t:'Define tokens',d:true},{t:'Implement',d:false},{t:'QA across browsers',d:false}],created:'Jun 18'},
+    {id:4,title:'Set up CI/CD pipeline',desc:'Configure automated testing and deployment pipeline using GitHub Actions.',tag:'infra',priority:'medium',status:'progress',assignee:'LM',due:'2026-07-02',checklist:[{t:'Write workflow yml',d:true},{t:'Add test suite',d:false},{t:'Configure secrets',d:false}],created:'Jun 15'},
+    {id:5,title:'API documentation',desc:'Write comprehensive API docs using OpenAPI spec.',tag:'docs',priority:'low',status:'review',assignee:'AM',due:'2026-07-10',checklist:[{t:'Endpoint list',d:true},{t:'Write examples',d:true},{t:'Review with team',d:true}],created:'Jun 10'},
+    {id:6,title:'Implement search indexing',desc:'Add full-text search capability using Elasticsearch.',tag:'feature',priority:'medium',status:'review',assignee:'JK',due:'2026-07-08',checklist:[{t:'Schema design',d:true},{t:'Indexing job',d:false}],created:'Jun 12'},
+    {id:7,title:'Performance audit',desc:'Profile and optimize slow database queries identified in the last sprint.',tag:'infra',priority:'low',status:'done',assignee:'SR',due:'2026-06-20',checklist:[{t:'Profile queries',d:true},{t:'Add indexes',d:true},{t:'Test improvements',d:true}],created:'Jun 5'},
+    {id:8,title:'Accessibility review',desc:'Audit the app against WCAG 2.1 AA standards.',tag:'design',priority:'medium',status:'done',assignee:'LM',due:'2026-06-18',checklist:[{t:'Screen reader audit',d:true},{t:'Color contrast check',d:true},{t:'Keyboard nav',d:true}],created:'Jun 3'}
+  ],
+  nextId: 9,
+  filter: 'all',
+  search: '',
+  activeTask: null,
+  modal: null,
+  sidebarOpen: false,
+  editTask: null,
+  activeView: 'board',
+  activeNavPage: 'My tasks'
+};
+
+/* ── Utilities ─────────────────────────────────────────── */
+function toast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  const icon = type === 'success' ? 'ti-circle-check' : type === 'error' ? 'ti-circle-x' : 'ti-info-circle';
+  t.innerHTML = `<i class="ti ${icon}" style="font-size:15px"></i>${msg}`;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function formatDate(d) {
+  if (!d) return null;
+  const dt   = new Date(d);
+  const today = new Date();
+  const diff  = Math.ceil((dt - today) / 86400000);
+  if (diff < 0)  return { text: `${Math.abs(diff)}d overdue`, overdue: true };
+  if (diff === 0) return { text: 'Due today',    overdue: true  };
+  if (diff === 1) return { text: 'Due tomorrow', overdue: false };
+  return { text: dt.toLocaleDateString('en', { month: 'short', day: 'numeric' }), overdue: false };
+}
+
+function filterTasks(tasks) {
+  return tasks.filter(t => {
+    const matchFilter = state.filter === 'all' || t.priority === state.filter || t.tag === state.filter;
+    const matchSearch = !state.search || t.title.toLowerCase().includes(state.search.toLowerCase()) || (t.desc || '').toLowerCase().includes(state.search.toLowerCase());
+    return matchFilter && matchSearch;
+  });
+}
+
+/* ── Render entry ──────────────────────────────────────── */
+function render() {
+  const root = document.getElementById('root');
+  if (!state.authed) {
+    root.innerHTML = renderAuth();
+    attachAuthHandlers();
+    return;
+  }
+  root.innerHTML = renderApp();
+  attachAppHandlers();
+}
+
+/* ── Auth screen ───────────────────────────────────────── */
+function renderAuth() {
+  const isLogin = state.modal !== 'signup';
+  return `<div class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-mark"><i class="ti ti-check"></i></div>
+        <span class="logo-name">Taskflow</span>
+      </div>
+      <h1 class="auth-title">${isLogin ? 'Sign in' : 'Create account'}</h1>
+      <p class="auth-sub">${isLogin ? 'Welcome back. Enter your credentials to continue.' : 'Start managing your tasks today.'}</p>
+      ${!isLogin ? `<div class="form-row"><label class="form-label">Full name</label><input class="form-input" id="auth-name" placeholder="Alex Morgan" type="text"></div>` : ''}
+      <div class="form-row">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="auth-email" placeholder="you@company.com" type="email" value="${isLogin ? 'alex@company.com' : ''}">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="auth-pass" placeholder="••••••••" type="password" value="${isLogin ? 'password' : ''}">
+      </div>
+      <button class="auth-btn" id="auth-submit">${isLogin ? 'Sign in' : 'Create account'}</button>
+      <p class="auth-switch">
+        ${isLogin
+          ? "Don't have an account? <a id='auth-toggle'>Sign up</a>"
+          : "Already have an account? <a id='auth-toggle'>Sign in</a>"}
+      </p>
+    </div>
+  </div>`;
+}
+
+/* ── Main app shell ────────────────────────────────────── */
+function renderApp() {
+  const filteredTasks = filterTasks(state.tasks);
+  const overdue = state.tasks.filter(t => {
+    if (!t.due || t.status === 'done') return false;
+    return new Date(t.due) < new Date();
+  }).length;
+
+  const navItems = [
+    { icon:'ti-layout-kanban', label:'My tasks' },
+    { icon:'ti-calendar',      label:'Calendar'  },
+    { icon:'ti-users',         label:'Team'       },
+    { icon:'ti-chart-bar',     label:'Reports'    }
+  ];
+
+  return `<div class="app" id="app-wrap">
+    <!-- Sidebar -->
+    <aside class="sidebar ${state.sidebarOpen ? 'open' : ''}" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-mark"><i class="ti ti-check"></i></div>
+        <span class="logo-name">Taskflow</span>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-label">Workspace</div>
+          ${navItems.map(n => `
+            <div class="nav-item ${state.activeNavPage === n.label ? 'active' : ''}" data-nav="${n.label}">
+              <i class="ti ${n.icon}"></i>${n.label}
+              ${overdue > 0 && n.label === 'My tasks'
+                ? `<span class="nav-count urgent">${overdue}</span>` : ''}
+            </div>`).join('')}
+        </div>
+        <div class="nav-section">
+          <div class="nav-label">Projects</div>
+          ${['Web App','Mobile','API v2','Design System'].map((p, i) => `
+            <div class="nav-item" data-nav="project-${i}">
+              <span style="width:8px;height:8px;border-radius:50%;background:${['#5046e5','#1d9e75','#ba7517','#e24b4a'][i]};flex-shrink:0"></span>${p}
+            </div>`).join('')}
+        </div>
+      </nav>
+      <div class="sidebar-user">
+        <div class="user-row">
+          <div class="user-avatar">${state.user?.initials || 'ME'}</div>
+          <div class="user-info">
+            <div class="user-name">${state.user?.name || 'Alex Morgan'}</div>
+            <div class="user-role">Product Manager</div>
+          </div>
+          <i class="ti ti-logout" style="font-size:15px;color:var(--c-hint);cursor:pointer;margin-left:auto" id="logout-btn" title="Sign out"></i>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <div class="main">
+      <div class="topbar">
+        <button class="mobile-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+          <i class="ti ti-menu-2"></i>
+        </button>
+        <span class="topbar-title">${state.activeNavPage === 'My tasks' ? 'My tasks' : state.activeNavPage}</span>
+        <div class="search-wrap">
+          <i class="ti ti-search"></i>
+          <input class="search-input" id="search-input" placeholder="Search tasks…" value="${state.search}">
+        </div>
+        <button class="btn primary" id="new-task-btn">
+          <i class="ti ti-plus"></i>New task
+        </button>
+      </div>
+
+      <div style="display:flex;flex:1;overflow:hidden">
+        <div class="content" style="flex:1">
+          <div class="view-header">
+            <span class="view-title">${filteredTasks.length} task${filteredTasks.length !== 1 ? 's' : ''}</span>
+            <div class="view-tabs">
+              <div class="tab ${state.activeView === 'board' ? 'active' : ''}" data-view="board">Board</div>
+              <div class="tab ${state.activeView === 'list'  ? 'active' : ''}" data-view="list">List</div>
+            </div>
+          </div>
+          <div class="filters">
+            ${['all','high','medium','low','feature','bug','design'].map(f =>
+              `<div class="filter-chip ${state.filter === f ? 'active' : ''}" data-filter="${f}">
+                ${f.charAt(0).toUpperCase() + f.slice(1)}
+              </div>`).join('')}
+          </div>
+          ${state.activeView === 'board' ? renderBoard(filteredTasks) : renderList(filteredTasks)}
+        </div>
+        ${state.activeTask ? renderDetail(state.activeTask) : ''}
+      </div>
+    </div>
+  </div>
+  ${state.modal === 'task' ? renderTaskModal() : ''}`;
+}
+
+/* ── Board view ────────────────────────────────────────── */
+function renderBoard(tasks) {
+  return `<div class="kanban">
+    ${columns.map(col => {
+      const colTasks = tasks.filter(t => t.status === col.id);
+      return `<div class="column" data-col="${col.id}">
+        <div class="column-header">
+          <span class="column-dot" style="background:${col.dot}"></span>
+          <span class="column-name">${col.name}</span>
+          <span class="column-count">${colTasks.length}</span>
+        </div>
+        ${colTasks.map(t => renderCard(t)).join('')}
+        ${colTasks.length === 0 ? `<div class="empty-col">No tasks</div>` : ''}
+        <button class="add-task-btn" data-col-add="${col.id}">
+          <i class="ti ti-plus"></i>Add task
+        </button>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+/* ── List view ─────────────────────────────────────────── */
+function renderList(tasks) {
+  if (!tasks.length) return `<div style="text-align:center;padding:40px;color:var(--c-hint);font-size:13px">No tasks match your filters</div>`;
+  return `<div style="background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:8px;overflow:hidden">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 80px 90px;padding:8px 12px;border-bottom:0.5px solid var(--c-border);font-size:11px;font-weight:500;color:var(--c-hint);text-transform:uppercase;letter-spacing:.05em">
+      <span>Task</span><span>Assignee</span><span>Priority</span><span>Due</span><span>Status</span>
+    </div>
+    ${tasks.map(t => {
+      const p   = PRIORITY[t.priority];
+      const due = t.due ? formatDate(t.due) : null;
+      const a   = AVATARS[t.assignee] || AVATARS.You;
+      const col = columns.find(c => c.id === t.status);
+      return `<div
+        style="display:grid;grid-template-columns:2fr 1fr 1fr 80px 90px;padding:10px 12px;border-bottom:0.5px solid var(--c-border);align-items:center;cursor:pointer;transition:background .1s"
+        class="list-row" data-task="${t.id}"
+        onmouseover="this.style.background='var(--c-bg)'"
+        onmouseout="this.style.background=''">
+        <div>
+          <div style="font-size:13px;font-weight:500">${t.title}</div>
+          <div style="font-size:11px;color:var(--c-muted)">${TAGS[t.tag]?.label || t.tag}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="width:22px;height:22px;border-radius:50%;background:${a.color};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;color:#fff">${a.initials}</div>
+          <span style="font-size:12px;color:var(--c-muted)">${t.assignee}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px">
+          <span style="width:6px;height:6px;border-radius:50%;background:${p.dot};flex-shrink:0"></span>
+          <span style="font-size:12px">${p.label}</span>
+        </div>
+        <span style="font-size:12px;${due?.overdue ? 'color:var(--c-danger)' : 'color:var(--c-muted)'}">${due?.text || '—'}</span>
+        <span style="font-size:11px;padding:2px 7px;border-radius:3px;background:${col?.dot + '22'};color:${col?.dot};font-weight:500">${col?.name}</span>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+/* ── Task card ─────────────────────────────────────────── */
+function renderCard(t) {
+  const tag  = TAGS[t.tag];
+  const p    = PRIORITY[t.priority];
+  const due  = t.due ? formatDate(t.due) : null;
+  const a    = AVATARS[t.assignee] || AVATARS.You;
+  const done = t.checklist.filter(c => c.d).length;
+  const pct  = t.checklist.length ? Math.round(done / t.checklist.length * 100) : 0;
+
+  return `<div class="task-card" data-task="${t.id}">
+    ${tag ? `<span class="task-tag" style="background:${tag.bg};color:${tag.color}">${tag.label}</span>` : ''}
+    <div class="task-title">${t.title}</div>
+    ${t.desc ? `<div style="font-size:11px;color:var(--c-muted);margin-bottom:8px;line-height:1.4">${t.desc.substring(0,80)}${t.desc.length > 80 ? '…' : ''}</div>` : ''}
+    <div class="task-meta">
+      <span class="priority-dot" style="background:${p.dot}"></span>
+      <span style="font-size:11px;color:var(--c-muted)">${p.label}</span>
+      ${due ? `<span class="task-due ${due.overdue ? 'overdue' : ''}"><i class="ti ti-calendar"></i>${due.text}</span>` : ''}
+      <div class="assignee-pip" style="background:${a.color}" title="${t.assignee}">${a.initials}</div>
+    </div>
+    ${t.checklist.length ? `<div class="checklist-bar">
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <span class="bar-label">${done}/${t.checklist.length}</span>
+    </div>` : ''}
+  </div>`;
+}
+
+/* ── Detail panel ──────────────────────────────────────── */
+function renderDetail(task) {
+  const p   = PRIORITY[task.priority];
+  const tag = TAGS[task.tag];
+  const a   = AVATARS[task.assignee] || AVATARS.You;
+  const col = columns.find(c => c.id === task.status);
+
+  return `<div class="detail-pane open" id="detail-pane">
+    <div class="detail-head">
+      <i class="ti ti-layout-sidebar-right" style="font-size:16px;color:var(--c-hint)"></i>
+      <span style="font-size:13px;font-weight:500;flex:1">Task details</span>
+      <button class="modal-close" id="detail-close" aria-label="Close detail"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="detail-body">
+      ${tag ? `<span class="task-tag" style="background:${tag.bg};color:${tag.color}">${tag.label}</span><br><br>` : ''}
+      <div style="font-size:15px;font-weight:500;margin-bottom:6px">${task.title}</div>
+      <div style="font-size:13px;color:var(--c-muted);margin-bottom:16px;line-height:1.5">${task.desc || 'No description.'}</div>
+
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+        <button class="btn" style="font-size:12px;padding:5px 10px" id="edit-task-btn" data-id="${task.id}">
+          <i class="ti ti-edit"></i>Edit
+        </button>
+        <button class="btn" style="font-size:12px;padding:5px 10px;color:var(--c-danger);border-color:var(--c-danger)" id="delete-task-btn" data-id="${task.id}">
+          <i class="ti ti-trash"></i>Delete
+        </button>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-label">Status</div>
+        <select class="form-input" id="detail-status" style="width:auto;font-size:12px;padding:5px 8px">
+          ${columns.map(c => `<option value="${c.id}" ${c.id === task.status ? 'selected' : ''}>${c.name}</option>`).join('')}
+        </select>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+        <div>
+          <div class="detail-label">Priority</div>
+          <div style="display:flex;align-items:center;gap:5px">
+            <span style="width:8px;height:8px;border-radius:50%;background:${p.dot}"></span>
+            <span style="font-size:13px">${p.label}</span>
+          </div>
+        </div>
+        <div>
+          <div class="detail-label">Assignee</div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <div style="width:22px;height:22px;border-radius:50%;background:${a.color};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;color:#fff">${a.initials}</div>
+            <span style="font-size:13px">${task.assignee}</span>
+          </div>
+        </div>
+      </div>
+
+      ${task.due ? `<div class="detail-section">
+        <div class="detail-label">Due date</div>
+        <div class="detail-value">${new Date(task.due).toLocaleDateString('en',{weekday:'long',month:'long',day:'numeric'})}</div>
+      </div>` : ''}
+
+      ${task.checklist.length ? `<div class="detail-section">
+        <div class="detail-label">Checklist (${task.checklist.filter(c=>c.d).length}/${task.checklist.length})</div>
+        ${task.checklist.map((c, i) => `
+          <div class="checklist-item">
+            <input type="checkbox" ${c.d ? 'checked' : ''} data-check="${task.id}" data-idx="${i}">
+            <span style="${c.d ? 'text-decoration:line-through;color:var(--c-muted)' : ''}">${c.t}</span>
+          </div>`).join('')}
+      </div>` : ''}
+
+      <div class="detail-section">
+        <div class="detail-label">Activity</div>
+        <div class="activity-item"><span class="activity-dot"></span><span>Task created on ${task.created}</span></div>
+        <div class="activity-item"><span class="activity-dot"></span><span>Assigned to ${task.assignee}</span></div>
+        ${task.status !== 'todo' ? `<div class="activity-item"><span class="activity-dot"></span><span>Moved to ${col?.name}</span></div>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── Task modal ────────────────────────────────────────── */
+function renderTaskModal() {
+  const t      = state.editTask;
+  const isEdit = !!t;
+  return `<div class="overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title">${isEdit ? 'Edit task' : 'New task'}</span>
+        <button class="modal-close" id="modal-close-btn" aria-label="Close"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label class="form-label">Title</label>
+          <input class="form-input" id="f-title" placeholder="Describe the task…" value="${isEdit ? t.title : ''}">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Description</label>
+          <textarea class="form-input" id="f-desc" placeholder="Add more context…">${isEdit ? t.desc : ''}</textarea>
+        </div>
+        <div class="form-row-2">
+          <div class="form-row" style="margin:0">
+            <label class="form-label">Priority</label>
+            <select class="form-input" id="f-priority">
+              ${['low','medium','high'].map(p =>
+                `<option value="${p}" ${isEdit && t.priority === p ? 'selected' : ''}>${PRIORITY[p].label}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div class="form-row" style="margin:0">
+            <label class="form-label">Status</label>
+            <select class="form-input" id="f-status">
+              ${columns.map(c =>
+                `<option value="${c.id}" ${isEdit && t.status === c.id ? 'selected' : c.id === 'todo' && !isEdit ? 'selected' : ''}>${c.name}</option>`
+              ).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2" style="margin-top:14px">
+          <div class="form-row" style="margin:0">
+            <label class="form-label">Tag</label>
+            <select class="form-input" id="f-tag">
+              ${Object.entries(TAGS).map(([k,v]) =>
+                `<option value="${k}" ${isEdit && t.tag === k ? 'selected' : ''}>${v.label}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div class="form-row" style="margin:0">
+            <label class="form-label">Assignee</label>
+            <select class="form-input" id="f-assignee">
+              ${Object.keys(AVATARS).map(a =>
+                `<option value="${a}" ${isEdit && t.assignee === a ? 'selected' : ''}>${a}</option>`
+              ).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:14px">
+          <label class="form-label">Due date</label>
+          <input class="form-input" id="f-due" type="date" value="${isEdit && t.due ? t.due : ''}">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="modal-cancel-btn">Cancel</button>
+        <button class="btn primary" id="modal-save-btn">${isEdit ? 'Save changes' : 'Create task'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── Event handlers: Auth ──────────────────────────────── */
+function attachAuthHandlers() {
+  document.getElementById('auth-submit')?.addEventListener('click', () => {
+    const email = document.getElementById('auth-email')?.value?.trim();
+    const pass  = document.getElementById('auth-pass')?.value;
+    const nameEl = document.getElementById('auth-name');
+    if (!email || !pass) { toast('Enter your email and password', 'error'); return; }
+    const name     = nameEl?.value?.trim() || email.split('@')[0];
+    const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    state.authed = true;
+    state.user   = { name, email, initials };
+    state.modal  = null;
+    toast('Signed in successfully');
+    render();
+  });
+
+  document.getElementById('auth-toggle')?.addEventListener('click', () => {
+    state.modal = state.modal === 'signup' ? null : 'signup';
+    render();
+  });
+}
+
+/* ── Event handlers: App ───────────────────────────────── */
+function attachAppHandlers() {
+  // Sidebar & topbar
+  document.getElementById('logout-btn')?.addEventListener('click', () => {
+    state.authed = false; state.user = null; state.activeTask = null; state.modal = null;
+    toast('Signed out'); render();
+  });
+  document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
+    state.sidebarOpen = !state.sidebarOpen; render();
+  });
+  document.getElementById('search-input')?.addEventListener('input', e => {
+    state.search = e.target.value; render();
+  });
+  document.getElementById('new-task-btn')?.addEventListener('click', () => {
+    state.modal = 'task'; state.editTask = null; render();
+  });
+
+  // Modal
+  document.getElementById('modal-close-btn')?.addEventListener('click',  () => { state.modal = null; render(); });
+  document.getElementById('modal-cancel-btn')?.addEventListener('click', () => { state.modal = null; render(); });
+  document.getElementById('modal-overlay')?.addEventListener('click', e => {
+    if (e.target.id === 'modal-overlay') { state.modal = null; render(); }
+  });
+  document.getElementById('modal-save-btn')?.addEventListener('click', () => {
+    const title = document.getElementById('f-title')?.value?.trim();
+    if (!title) { toast('Add a title to continue', 'error'); return; }
+    if (state.editTask) {
+      const idx = state.tasks.findIndex(t => t.id === state.editTask.id);
+      if (idx >= 0) {
+        state.tasks[idx] = {
+          ...state.tasks[idx],
+          title,
+          desc:     document.getElementById('f-desc')?.value || '',
+          priority: document.getElementById('f-priority')?.value || 'medium',
+          status:   document.getElementById('f-status')?.value  || 'todo',
+          tag:      document.getElementById('f-tag')?.value     || 'feature',
+          assignee: document.getElementById('f-assignee')?.value || 'AM',
+          due:      document.getElementById('f-due')?.value     || ''
+        };
+        state.activeTask = state.tasks[idx];
+      }
+      toast('Task updated');
+    } else {
+      const nt = {
+        id:       state.nextId++,
+        title,
+        desc:     document.getElementById('f-desc')?.value     || '',
+        priority: document.getElementById('f-priority')?.value || 'medium',
+        status:   document.getElementById('f-status')?.value   || 'todo',
+        tag:      document.getElementById('f-tag')?.value      || 'feature',
+        assignee: document.getElementById('f-assignee')?.value || 'AM',
+        due:      document.getElementById('f-due')?.value      || '',
+        checklist: [],
+        created:  new Date().toLocaleDateString('en', { month:'short', day:'numeric' })
+      };
+      state.tasks.push(nt);
+      toast('Task created');
+    }
+    state.modal = null; state.editTask = null; render();
+  });
+
+  // Detail panel
+  document.getElementById('detail-close')?.addEventListener('click', () => { state.activeTask = null; render(); });
+  document.getElementById('edit-task-btn')?.addEventListener('click', e => {
+    state.editTask = state.tasks.find(t => t.id === parseInt(e.currentTarget.dataset.id));
+    state.modal = 'task'; render();
+  });
+  document.getElementById('delete-task-btn')?.addEventListener('click', e => {
+    state.tasks = state.tasks.filter(t => t.id !== parseInt(e.currentTarget.dataset.id));
+    state.activeTask = null; toast('Task deleted'); render();
+  });
+  document.getElementById('detail-status')?.addEventListener('change', e => {
+    if (state.activeTask) {
+      const idx = state.tasks.findIndex(t => t.id === state.activeTask.id);
+      if (idx >= 0) { state.tasks[idx].status = e.target.value; state.activeTask = state.tasks[idx]; }
+      toast('Status updated'); render();
+    }
+  });
+
+  // Filters, views, nav
+  document.querySelectorAll('[data-filter]').forEach(el => el.addEventListener('click', () => { state.filter = el.dataset.filter; render(); }));
+  document.querySelectorAll('[data-view]').forEach(el   => el.addEventListener('click', () => { state.activeView = el.dataset.view; render(); }));
+  document.querySelectorAll('[data-nav]').forEach(el    => el.addEventListener('click', () => { state.activeNavPage = el.dataset.nav; state.sidebarOpen = false; render(); }));
+
+  // Task cards
+  document.querySelectorAll('[data-task]').forEach(el => el.addEventListener('click', () => {
+    const id = parseInt(el.dataset.task);
+    state.activeTask = state.activeTask?.id === id ? null : state.tasks.find(t => t.id === id);
+    render();
+  }));
+
+  // Add-task from column
+  document.querySelectorAll('[data-col-add]').forEach(el => el.addEventListener('click', e => {
+    e.stopPropagation();
+    state.modal = 'task'; state.editTask = null; render();
+    setTimeout(() => {
+      const s = document.getElementById('f-status');
+      if (s) s.value = el.dataset.colAdd;
+    }, 50);
+  }));
+
+  // Checklist
+  document.querySelectorAll('[data-check]').forEach(el => el.addEventListener('change', e => {
+    const id  = parseInt(e.target.dataset.check);
+    const idx = parseInt(e.target.dataset.idx);
+    const t   = state.tasks.find(t => t.id === id);
+    if (t) { t.checklist[idx].d = e.target.checked; state.activeTask = t; render(); }
+  }));
+
+  // List rows
+  document.querySelectorAll('.list-row').forEach(el => el.addEventListener('click', () => {
+    state.activeTask = state.tasks.find(t => t.id === parseInt(el.dataset.task)); render();
+  }));
+}
+
+// Boot
+render();
+</script>
+</body>
+</html>  
+</body>
+</html>
